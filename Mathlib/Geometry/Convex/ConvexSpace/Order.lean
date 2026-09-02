@@ -33,6 +33,12 @@ combinations is monotone.
   convex combinations are monotone in the points.
 * `Convexity.IsOrderedConvexSpace.of_convexCombPair`: Over a field, a convex space is ordered as
   soon as binary convex combinations are monotone in the points.
+
+## Implementation notes
+
+`IsOrderedConvexSpace` is its own order dual, but `StdSimplex.upperMass` is *not* dualisable: its
+dual is the lower mass function, which defines the same stochastic dominance order, hence we do not
+define it.
 -/
 
 open Finsupp Set
