@@ -4841,6 +4841,7 @@ public import Mathlib.Geometry.Convex.ConvexSpace.ToSSet
 public import Mathlib.Geometry.Convex.ConvexSpace.Topology
 public import Mathlib.Geometry.Convex.ConvexSpace.WithTop
 public import Mathlib.Geometry.Convex.Fun
+public import Mathlib.Geometry.Convex.Fun.Dual
 public import Mathlib.Geometry.Convex.Hull
 public import Mathlib.Geometry.Convex.Parallelepiped
 public import Mathlib.Geometry.Convex.Polytope.Basic
