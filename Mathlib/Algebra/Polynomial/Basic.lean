@@ -539,15 +539,14 @@ theorem notMem_support_iff : n ∉ p.support ↔ p.coeff n = 0 := by simp
 
 theorem coeff_C_zero : coeff (C a) 0 = a := by simp
 
-theorem coeff_C_apply : coeff (C a) n = ite (n = 0) a 0 := by
-  simp [Finsupp.single_apply, eq_comm]
+theorem coeff_C_apply : coeff (C a) n = ite (n = 0) a 0 := by simp [Finsupp.single_apply]
 
 theorem coeff_C_of_ne_zero (h : n ≠ 0) : (C a).coeff n = 0 := by simp [coeff_C, h]
 
 lemma coeff_C_succ {r : R} {n : ℕ} : coeff (C r) (n + 1) = 0 := by simp
 
 theorem coeff_natCast_ite : (Nat.cast m : R[X]).coeff n = ite (n = 0) m 0 := by
-  simp [natCast_def, Finsupp.single_apply, eq_comm]
+  simp [natCast_def, Finsupp.single_apply]
 
 theorem coeff_ofNat_zero (a : ℕ) [a.AtLeastTwo] : coeff (ofNat(a) : R[X]) 0 = ofNat(a) := by simp
 theorem coeff_ofNat_succ (a n : ℕ) [a.AtLeastTwo] : coeff (ofNat(a) : R[X]) (n + 1) = 0 := by simp

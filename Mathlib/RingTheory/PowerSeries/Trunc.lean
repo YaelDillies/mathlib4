@@ -116,7 +116,7 @@ lemma trunc_X_of {n : ℕ} (hn : 2 ≤ n) : trunc n X = (Polynomial.X : R[X]) :=
 
 @[simp]
 lemma trunc_one_left (p : R⟦X⟧) : trunc (R := R) 1 p = .C (coeff 0 p) := by
-  ext i; simp +contextual [coeff_trunc, Finsupp.single_apply, eq_comm]
+  ext i; simp +contextual [coeff_trunc, Finsupp.single_apply]
 
 lemma trunc_one_X : trunc (R := R) 1 X = 0 := by simp
 

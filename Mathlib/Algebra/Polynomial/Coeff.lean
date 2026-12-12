@@ -292,7 +292,7 @@ theorem one_add_X_pow_sub_X_pow {S : Type*} [CommRing S] (d : ℕ) :
     (1 + X : S[X]) ^ d - X ^ d = ∑ i ∈ range d, d.choose i • X ^ i := by
   ext i
   simp [Polynomial.coeff_one_add_X_pow, Finsupp.single_apply]
-  split_ifs <;> simp_all [Nat.choose_eq_zero_of_lt, lt_iff_le_and_ne']
+  split_ifs <;> simp_all [Nat.choose_eq_zero_of_lt, lt_iff_le_and_ne]
 
 theorem C_dvd_iff_dvd_coeff (r : R) (φ : R[X]) : C r ∣ φ ↔ ∀ i, r ∣ φ.coeff i := by
   constructor
