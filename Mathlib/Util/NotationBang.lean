@@ -16,6 +16,9 @@ public import Batteries.Util.ExtendedBinder
 public import Mathlib.Lean.Elab.Term
 public import Mathlib.Tactic.ScopedNS
 
+set_option doc.verso true
+set_option doc.verso.suggestions false
+
 /-!
 # The `notation!` command
 
@@ -40,7 +43,7 @@ open Batteries.ExtendedBinder
 
 initialize registerTraceClass `notationBang
 
-/-! ### Syntaxes supporting `notation!` -/
+/-! ## Syntaxes supporting `notation!` -/
 
 /--
 Expands binders into nested combinators.
@@ -110,7 +113,7 @@ syntax identOptScoped :=
 -- so that the space in the literals themselves stands out
 syntax notationBangItem := strLit <|> bindersItem <|> identOptScoped <|> foldAction
 
-/-! ### Expression matching
+/-! ## Expression matching
 
 A more complicated part of `notation!` is the delaborator generator.
 While `notation` relies on generating app unexpanders, we instead generate a
@@ -363,12 +366,14 @@ partial def exprToMatcher (boundFVars : Std.HashMap FVarId Name)
     trace[notationBang] "can't generate matcher for {e}"
     failure
 
-/-- Returns a `Term` that represents a `Matcher` for the given pattern `stx`.
+/--
+Returns a `Term` that represents a `Matcher` for the given pattern `stx`.
 The `boundNames` set determines which identifiers are variables in the pattern.
 Fails in the `OptionT` sense if it comes across something it's unable to handle.
 
 Also returns constant names that could serve as a key for a delaborator.
-For example, if it's for a function `f`, then `app.f`. -/
+For example, if it's for a function `f`, then `app.f`.
+-/
 partial def mkExprMatcher (stx : Term) (boundNames : Array Name) :
     OptionT TermElabM (List DelabKey × Term) := do
   let (lctx, boundFVars) ← setupLCtx (← getLCtx) boundNames
@@ -385,11 +390,13 @@ partial def mkExprMatcher (stx : Term) (boundNames : Array Name) :
     trace[notationBang] "Generating matcher for pattern {patt}"
     exprToMatcher boundFVars {} patt
 
-/-- Matcher for processing `scoped` syntax. Assumes the expression to be matched
+/--
+Matcher for processing `scoped` syntax. Assumes the expression to be matched
 against is in the `lit` variable.
 
 Runs `smatcher`, extracts the resulting `scopeId` variable, processes this value
-(which must be a lambda) to produce a binder, and loops. -/
+(which must be a lambda) to produce a binder, and loops.
+-/
 partial def matchScoped (lit scopeId : Name) (smatcher : Matcher) : Matcher := go #[] where
   /-- Variant of `matchScoped` after some number of `binders` have already been captured. -/
   go (binders : Array (TSyntax ``extBinderParenthesized)) : Matcher := fun s => do
@@ -480,7 +487,7 @@ partial def mkFoldrMatcher (lit x y : Name) (scopedTerm init : Term) (boundNames
   -- N.B. by swapping `x` and `y` we can just use the foldl matcher
   return (keys ++ keys', ← ``(matchFoldl $(quote lit) $(quote y) $(quote x) $smatcher $sinit))
 
-/-! ### The `notation!` command -/
+/-! ## The `notation!` command -/
 
 /-- Used when processing different kinds of variables when building the
 final delaborator. -/
