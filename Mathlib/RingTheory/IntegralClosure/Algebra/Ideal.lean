@@ -38,7 +38,7 @@ lemma coeff_mem_pow_of_mem_adjoin_C_mul_X {R : Type*} [CommRing R]
   induction hP using Algebra.adjoin_induction generalizing i with
   | mem x hx =>
     obtain ⟨r, hrI, rfl⟩ := hx
-    simp +contextual [Finsupp.single_apply, apply_ite, hrI, @eq_comm _ 1]
+    simp +contextual [Finsupp.single_apply, apply_ite, hrI]
   | algebraMap r => simp +contextual [Finsupp.single_apply, apply_ite, @eq_comm _ 0]
   | add x y hx hy _ _ => aesop
   | mul x y _ _ hx hy =>

@@ -91,9 +91,9 @@ theorem toFunLinear_mul_tmul_mul (a₁ a₂ : A) (p₁ p₂ : R[X]) :
     simp only [toFunLinear_tmul_apply, toFunBilinear_apply_eq_sum_coeff]
     ext k
     simp_rw [AddMonoidAlgebra.coeff_finsuppSum, Finsupp.sum_apply, coeff_monomial,
-      Finsupp.single_apply, Finsupp.sum, Finset.sum_ite_eq', Finsupp.mem_support_iff, Ne]
+      Finsupp.single_apply, Finsupp.sum, Finset.sum_ite_eq, Finsupp.mem_support_iff, Ne]
     conv_rhs => rw [coeff_mul]
-    simp_rw [finsetSum_coeff, coeff_monomial, Finsupp.single_apply, Finset.sum_ite_eq',
+    simp_rw [finsetSum_coeff, coeff_monomial, Finsupp.single_apply, Finset.sum_ite_eq,
       Finsupp.mem_support_iff, Ne, mul_ite, mul_zero,
       ite_mul, zero_mul]
     simp_rw [← ite_zero_mul (¬p₁.coeff _ = 0) (a₁ * (algebraMap R A) (p₁.coeff _))]
