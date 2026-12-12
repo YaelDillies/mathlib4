@@ -393,56 +393,5 @@ theorem coe_sInf {s : Set α} (hs : s.Nonempty) :
 
 end WithTop
 
-<<<<<<< HEAD
-section WithTopBot
-
-/-!
-## Complete lattice structure on `WithTop (WithBot α)`
-
-If `α` is a `ConditionallyCompleteLattice`, then we show that `WithTop α` and `WithBot α`
-also inherit the structure of conditionally complete lattices. Furthermore, we show
-that `WithTop (WithBot α)` and `WithBot (WithTop α)` naturally inherit the structure of a
-complete lattice. Note that for `α` a conditionally complete lattice, `sSup` and `sInf` both return
-junk values for sets which are empty or unbounded. The extension of `sSup` to `WithTop α` fixes
-the unboundedness problem and the extension to `WithBot α` fixes the problem with
-the empty set.
-
-This result can be used to show that the extended reals `[-∞, ∞]` are a complete linear order.
--/
-
-/-- Adding a top element to a conditionally complete lattice
-gives a conditionally complete lattice -/
-@[to_dual
-/-- Adding a bottom element to a conditionally complete lattice
-gives a conditionally complete lattice -/]
-instance WithTop.conditionallyCompleteLattice {α : Type*}
-    [ConditionallyCompleteLattice α] : ConditionallyCompleteLattice (WithTop α) where
-  exists_isLUB_of_nonempty_bddAbove _ hS _ := ⟨_, WithTop.isLUB_sSup' hS⟩
-  exists_isGLB_of_nonempty_bddBelow _ _ hS := ⟨_, WithTop.isGLB_sInf' hS⟩
-
-@[to_dual]
-instance [CompleteLattice α] : CompleteLattice (WithTop α) where
-  isLUB_sSup s := ⟨fun _ ↦ le_csSup (OrderTop.bddAbove _), fun _ has ↦
-    s.eq_empty_or_nonempty.elim (by simp [·]) (csSup_le · has)⟩
-  isGLB_sInf s := ⟨fun _ ↦ csInf_le (OrderBot.bddBelow _), fun _ hsa ↦
-    s.eq_empty_or_nonempty.elim (by simp [·]) (le_csInf · hsa)⟩
-
-instance [CompleteLinearOrder α] : CompleteLinearOrder (WithBot α) where
-  __ := WithBot.linearOrder
-  __ := WithBot.linearOrder.toBiheytingAlgebra
-  __ := show CompleteLattice (WithBot α) from inferInstance
-
-@[to_dual]
-instance WithTop.conditionallyCompleteLinearOrder [ConditionallyCompleteLinearOrder α] :
-    ConditionallyCompleteLinearOrder (WithTop α) where
-  le_total
-  toDecidableLE := WithTop.decidableLE
-  toDecidableEq := WithTop.decidableEq
-  toDecidableLT := WithTop.decidableLT
-  csSup_of_not_bddAbove s := absurd <| OrderTop.bddAbove s
-  csInf_of_not_bddBelow s h := by simp [h]
-
-=======
->>>>>>> 05617851b61 (refactor(Order): generalise the `CompleteLattice` instance on `WithTop`)
 instance [ConditionallyCompleteLinearOrder α] :
     ConditionallyCompleteLinearOrderBot (WithBot α) where
