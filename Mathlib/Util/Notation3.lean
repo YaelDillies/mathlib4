@@ -527,8 +527,8 @@ notation3 "MyList[" (x", "* => foldr (a b => MyList.cons a b) MyList.nil) "]" =>
 By default notation is unable to mention any variables defined using `variable`, but
 `local notation3` is able to use such local variables.
 
-The item `noWs` forbids whitespace before the next item, as in `syntax`. For example,
-`notation3:max μ noWs "[|" s "]" => cond μ s` parses `μ[|s]` but not `μ [|s]`.
+The item `(noWs)` forbids whitespace before the next item, as in `syntax`. For example,
+`notation3:max μ (noWs) "[|" s "]" => cond μ s` parses `μ[|s]` but not `μ [|s]`.
 
 Use `notation3 (prettyPrint := false)` to keep the command from generating a pretty printer
 for the notation.
