@@ -41,7 +41,11 @@ instance _root_.DivisionSemiring.toNNRatAlgebra : Algebra ℚ≥0 R where
   algebraMap := castHom _
   commutes' := cast_commute
 
-instance _root_.RingHomClass.toLinearMapClassNNRat [FunLike F R S] [RingHomClass F R S] :
+-- `LinearMapClass`' `σ` argument is an `outParam`, so this instance and
+-- `RingHomClass.toLinearMapClassRat` are in competition: only the one with the higher priority is
+-- ever found. `ℚ≥0`-linearity is what `map_expect`/`map_balance` need, so it wins.
+instance (priority := 1100) _root_.RingHomClass.toLinearMapClassNNRat [FunLike F R S]
+    [RingHomClass F R S] :
     LinearMapClass F ℚ≥0 R S where
   map_smulₛₗ f q a := by simp [smul_def, cast_id]
 
