@@ -18,6 +18,18 @@ set_option doc.verso.suggestions false
 
 This file provides efficient decidability instances for reachability and (pre)connectedness of
 finite graphs through a breadth-first search (BFS) algorithm.
+
+The algorithm is as follows: we maintain the list of vertices visited so far along with the list of
+vertices remaining to be visited, and we repeatedly move to the former the vertices of the latter
+that are adjacent to the *frontier*, namely the vertices visited during the previous round. We stop
+as soon as a round visits no new vertex. Since a vertex enters the frontier at most once, a search
+costs `O(|V| ^ 2)` adjacency tests.
+
+Vertices `u` and `v` are then reachable if `v` lies in the BFS-constructed list of vertices
+reachable from `u`, and a graph is (pre)connected iff it's non-empty and (/empty or) every vertex
+lies in the reachability list of an arbitrarily-chosen vertex. Since the search visits each vertex
+at most once, the latter is checked by comparing the length of the reachability list to the number
+of vertices, which is cheaper than testing membership of every vertex.
 -/
 
 public section
@@ -35,25 +47,6 @@ variable {V : Type*} {G : SimpleGraph V}
 theorem ConnectedComponent.card_le_card_of_le [Finite V] {G G' : SimpleGraph V} (h : G ≤ G') :
     Nat.card G'.ConnectedComponent ≤ Nat.card G.ConnectedComponent :=
   Nat.card_le_card_of_surjective _ <| ConnectedComponent.surjective_map_ofLE h
-
-/-!
-### Deciding reachability by breadth-first search
-
-This section provides efficient decidability instances for reachability and (pre)connectedness of
-finite graphs through a breadth-first search (BFS) algorithm.
-
-The algorithm is as follows: we maintain the list of vertices visited so far along with the list of
-vertices remaining to be visited, and we repeatedly move to the former the vertices of the latter
-that are adjacent to the *frontier*, namely the vertices visited during the previous round. We stop
-as soon as a round visits no new vertex. Since a vertex enters the frontier at most once, a search
-costs `O(|V| ^ 2)` adjacency tests.
-
-Vertices `u` and `v` are then reachable if `v` lies in the BFS-constructed list of vertices
-reachable from `u`, and a graph is (pre)connected iff it's non-empty and (/empty or) every vertex
-lies in the reachability list of an arbitrarily-chosen vertex. Since the search visits each vertex
-at most once, the latter is checked by comparing the length of the reachability list to the number
-of vertices, which is cheaper than testing membership of every vertex.
--/
 
 section BFS
 variable [DecidableRel G.Adj] {l s acc : List V} {n : ℕ} {u v w : V}
