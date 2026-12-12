@@ -93,7 +93,7 @@ syntax foldAction := "(" ident ppSpace strLit "*" (precedence)? " => " foldKind
 syntax identOptScoped :=
   ident (notFollowedBy(":" "(" "scoped") precedence)? (":" "(" "scoped " ident " => " term ")")?
 /-- `notation3` argument forbidding whitespace before the next item. -/
-syntax noWsItem := &"(noWs)"
+syntax noWsItem := atomic("(" &"noWs" ")")
 /-- `notation3` argument. -/
 -- Note: there is deliberately no ppSpace between items
 -- so that the space in the literals themselves stands out
@@ -566,8 +566,8 @@ elab (name := notation3) doc:(docComment)? attrs?:(Parser.Term.attributes)? attr
   let mut hasScoped := false
   for item in items do
     match item with
-    | `(notation3Item| noWs) =>
-      -- `noWs` does not produce a syntax node, so there is nothing to add to the pattern
+    | `(notation3Item| (noWs)) =>
+      -- `(noWs)` does not produce a syntax node, so there is nothing to add to the pattern
       syntaxArgs := syntaxArgs.push (← `(stx| noWs))
     | `(notation3Item| $lit:str) =>
       -- Can't use `pushMacro` since it inserts an extra variable into the pattern for `str`, which

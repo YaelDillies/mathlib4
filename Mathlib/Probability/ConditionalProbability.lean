@@ -94,8 +94,6 @@ scoped notation3:max μ (noWs) "[" t " | " s "]" => ProbabilityTheory.cond μ s 
 #guard_msgs in
 #check μ[|s] t
 
-end delaborators
-
 /--
 The conditional probability measure of measure `μ` on `{ω | X ω ∈ s}`.
 

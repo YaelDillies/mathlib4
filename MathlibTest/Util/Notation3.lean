@@ -268,7 +268,7 @@ section noWs
 
 def noWsTest (a b : Nat) : Nat := a + b
 
-local notation3:max a noWs "[|" b "]" => noWsTest a b
+local notation3:max a (noWs) "[|" b "]" => noWsTest a b
 
 variable (m n : Nat)
 
@@ -284,11 +284,11 @@ variable (m n : Nat)
 run_cmd Lean.logInfo m!"{(Lean.Parser.runParserCategory (← Lean.getEnv) `term "m [|n]").toBool}"
 
 -- Test the pretty-printing of `notation3` itself.
-/-- info: `notation3:max a noWs "[|" b "]" => noWsTest a b` -/
+/-- info: `notation3:max a (noWs) "[|" b "]" => noWsTest a b` -/
 #guard_msgs in
 run_cmd do
   let .ok stx := Lean.Parser.runParserCategory (← Lean.getEnv) `command
-    "notation3:max a noWs \"[|\" b \"]\" => noWsTest a b" | unreachable!
+    "notation3:max a (noWs) \"[|\" b \"]\" => noWsTest a b" | unreachable!
   Lean.logInfo m!"`{← Lean.Elab.Command.liftCoreM <| Lean.PrettyPrinter.ppCommand ⟨stx⟩}`"
 
 end noWs
