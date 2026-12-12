@@ -63,7 +63,7 @@ theorem derivative_apply (p : R[X]) :
 
 theorem coeff_derivative (p : R[X]) (n : ℕ) :
     coeff (derivative p) n = coeff p (n + 1) * (n + 1) := by
-  simp only [derivative_apply, Finsupp.sum, AddMonoidAlgebra.coeff_sum, Finsupp.coe_finsetSum,
+  simp only [derivative_apply, Finsupp.sum, AddMonoidAlgebra.coeff_sum, FunLike.coe_sum,
     Finset.sum_apply, coeff_C_mul]
   rw [Finset.sum_eq_single (n + 1)]
   · simp
