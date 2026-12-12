@@ -103,7 +103,8 @@ instance : ConvexSpace R (WithTop X) :=
         simpa [h₂, htop, ← Finsupp.mem_support_iff] using hF)
 
 @[to_dual]
-lemma sConvexComb_withTop_eq_some (hw : w.weights ⊤ = 0) : sConvexComb w = ↑(w.untop hw).sConvexComb := dite_eq_left hw
+lemma sConvexComb_withTop_eq_some (hw : w.weights ⊤ = 0) :
+    sConvexComb w = ↑(w.untop hw).sConvexComb := dite_eq_left hw
 
 @[to_dual (attr := simp)]
 lemma sConvexComb_withTop_eq_top : sConvexComb w = ⊤ ↔ w.weights ⊤ ≠ 0 := by
