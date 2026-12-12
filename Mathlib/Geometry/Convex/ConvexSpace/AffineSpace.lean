@@ -25,6 +25,7 @@ This file shows that every affine space is a convex space.
 
 public noncomputable section
 
+open AddTorsor Convexity
 open scoped Affine
 
 variable {R V P I : Type*}
@@ -135,9 +136,6 @@ instance IsModuleConvexSpace.isAffineConvexSpace [ConvexSpace R V] [IsModuleConv
 end Convexity
 
 namespace AddTorsor
-
-open Convexity
-
 variable [ConvexSpace R P] [IsAffineConvexSpace R V P]
 
 export IsAffineConvexSpace (sConvexComb_eq_convexComb)
@@ -215,9 +213,6 @@ theorem convexCombPair_eq_lineMap (s t : R) (hs : 0 ≤ s) (ht : 0 ≤ t)
 end AddTorsor
 
 section
-
-open AddTorsor Convexity
-
 variable {V₁ V₂ P₁ P₂ : Type*}
   [AddCommGroup V₁] [Module R V₁]
   [AddCommGroup V₂] [Module R V₂]
