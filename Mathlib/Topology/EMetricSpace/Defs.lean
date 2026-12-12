@@ -896,7 +896,7 @@ abbrev EMetricSpace.replaceTopology {Z} [T : TopologicalSpace Z] (m : EMetricSpa
   uniformity_edist := PseudoEMetricSpace.uniformity_edist
 
 /-- The extended metric induced by an injective function taking values in an emetric space.
-See Note [reducible non-instances]. -/
+See {library_note}`forgetful inheritance`. -/
 abbrev EMetricSpace.induced {γ β} (f : γ → β) (hf : Function.Injective f) (m : EMetricSpace β) :
     EMetricSpace γ :=
   { PseudoEMetricSpace.induced f m.toPseudoEMetricSpace with
