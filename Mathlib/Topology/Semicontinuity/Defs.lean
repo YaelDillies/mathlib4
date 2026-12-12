@@ -214,7 +214,7 @@ theorem Semicontinuous.inf {r' : X → Y → Prop} (h : Semicontinuous r) (h' : 
 theorem Semicontinuous.sup {r' : X → Y → Prop} (h : Semicontinuous r) (h' : Semicontinuous r') :
     Semicontinuous (r ⊔ r') := fun a ↦ (h a).sup (h' a)
 
-/-! #### Constants -/
+/-! ### Constants -/
 
 theorem SemicontinuousWithinAt.const {f : Y → Prop} : SemicontinuousWithinAt (fun _x => f) s x :=
   fun _y hy => Filter.Eventually.of_forall fun _x => hy

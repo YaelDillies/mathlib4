@@ -13,6 +13,9 @@ public import Mathlib.Topology.ContinuousMap.Basic
 
 import Mathlib.Data.Fintype.Option
 
+set_option doc.verso true
+set_option doc.verso.suggestions false
+
 /-!
 # Open sets
 
@@ -118,7 +121,7 @@ protected theorem isOpen (U : Opens X) : IsOpen (U : Set X) :=
 
 @[simp] theorem mk_coe (U : Opens X) : mk (↑U) U.isOpen = U := rfl
 
-/-- See Note [custom simps projection]. -/
+/-- See {library_note}`custom simps projection`. -/
 def Simps.coe (U : Opens X) : Set X := U
 
 initialize_simps_projections Opens (carrier → coe, as_prefix coe)

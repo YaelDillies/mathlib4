@@ -10,6 +10,9 @@ public import Mathlib.Topology.UniformSpace.UniformEmbedding
 
 import Mathlib.Topology.UniformSpace.Compact
 
+set_option doc.verso true
+set_option doc.verso.suggestions false
+
 /-!
 # Hausdorff uniformity
 
@@ -120,7 +123,7 @@ variable [UniformSpace X] [UniformSpace Y] [UniformSpace Z]
 variable (X) in
 /-- The Hausdorff uniformity on the powerset of a uniform space. Used for defining the uniformities
 on `Closeds`, `Compacts` and `NonemptyCompacts`.
-See note [reducible non-instances]. -/
+See {library_note}`reducible non-instances`. -/
 protected abbrev UniformSpace.hausdorff : UniformSpace (Set X) := .ofCore
   { uniformity := (𝓤 X).lift' hausdorffEntourage
     refl := by

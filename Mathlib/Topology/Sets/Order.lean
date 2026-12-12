@@ -7,6 +7,9 @@ module
 
 public import Mathlib.Topology.Sets.Closeds
 
+set_option doc.verso true
+set_option doc.verso.suggestions false
+
 /-!
 # Clopen upper sets
 
@@ -19,7 +22,7 @@ open Set TopologicalSpace
 
 variable {X : Type*} [TopologicalSpace X] [LE X]
 
-/-! ### Compact open sets -/
+/-! ## Compact open sets -/
 
 /-- The type of clopen upper sets of a topological space. -/
 structure ClopenUpperSet (α : Type*) [TopologicalSpace α] [LE α] extends Clopens α where
@@ -36,7 +39,7 @@ instance : SetLike (ClopenUpperSet X) X where
 
 instance : PartialOrder (ClopenUpperSet X) := .ofSetLike (ClopenUpperSet X)
 
-/-- See Note [custom simps projection]. -/
+/-- See {library_note}`custom simps projection`. -/
 def Simps.coe (s : ClopenUpperSet X) : Set X := s
 
 initialize_simps_projections ClopenUpperSet (carrier → coe, as_prefix coe)

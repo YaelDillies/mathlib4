@@ -7,6 +7,9 @@ module
 
 public import Mathlib.Topology.MetricSpace.Pseudo.Defs
 
+set_option doc.verso true
+set_option doc.verso.suggestions false
+
 /-!
 # Metric spaces
 
@@ -67,7 +70,7 @@ We make the uniformity/topology part of the data instead of deriving it from the
 This e.g. ensures that we do not get a diamond when doing
 `[MetricSpace X] [MetricSpace Y] : TopologicalSpace (X × Y)`:
 The product metric and product topology agree, but not definitionally so.
-See Note [forgetful inheritance]. -/
+See {library_note}`forgetful inheritance`. -/
 @[wikidata Q180953]
 class MetricSpace (X : Type u) : Type u extends PseudoMetricSpace X where
   eq_of_dist_eq_zero : ∀ {x y : X}, dist x y = 0 → x = y
@@ -157,8 +160,8 @@ end Metric
 
 /-- Build a new metric space from an old one where the bundled uniform structure is provably
 (but typically non-definitionally) equal to some given uniform structure.
-See Note [forgetful inheritance].
-See Note [reducible non-instances].
+See {library_note}`forgetful inheritance`.
+See {library_note}`reducible non-instances`.
 -/
 abbrev MetricSpace.replaceUniformity {Y} [U : UniformSpace Y] (m : MetricSpace Y)
     (H : 𝓤[U] = 𝓤[PseudoEMetricSpace.toUniformSpace]) : MetricSpace Y where
@@ -171,8 +174,8 @@ theorem MetricSpace.replaceUniformity_eq {Y} [U : UniformSpace Y] (m : MetricSpa
 
 /-- Build a new metric space from an old one where the bundled topological structure is provably
 (but typically non-definitionally) equal to some given topological structure.
-See Note [forgetful inheritance].
-See Note [reducible non-instances].
+See {library_note}`forgetful inheritance`.
+See {library_note}`reducible non-instances`.
 -/
 abbrev MetricSpace.replaceTopology {Y} [U : TopologicalSpace Y] (m : MetricSpace Y)
     (H : U = m.toPseudoMetricSpace.toUniformSpace.toTopologicalSpace) : MetricSpace Y :=
@@ -185,8 +188,8 @@ theorem MetricSpace.replaceTopology_eq {Y} [U : TopologicalSpace Y] (m : MetricS
 
 /-- Build a new metric space from an old one where the bundled bornology structure is provably
 (but typically non-definitionally) equal to some given bornology structure.
-See Note [forgetful inheritance].
-See Note [reducible non-instances].
+See {library_note}`forgetful inheritance`.
+See {library_note}`reducible non-instances`.
 -/
 abbrev MetricSpace.replaceBornology {X} [B : Bornology X] (m : MetricSpace X)
     (H : ∀ s, @IsBounded _ B s ↔ @IsBounded _ PseudoMetricSpace.toBornology s) : MetricSpace X :=

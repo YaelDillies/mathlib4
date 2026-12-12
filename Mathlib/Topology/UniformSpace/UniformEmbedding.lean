@@ -8,6 +8,9 @@ module
 public import Mathlib.Topology.UniformSpace.Cauchy
 public import Mathlib.Topology.UniformSpace.Separation
 
+set_option doc.verso true
+set_option doc.verso.suggestions false
+
 /-!
 # Uniform embeddings of uniform spaces.
 
@@ -26,7 +29,7 @@ variable {X : Type u} {Y : Type v} {Z : Type w} [UniformSpace X] [UniformSpace Y
   {f : X → Y}
 
 /-!
-### Uniform inducing maps
+## Uniform inducing maps
 -/
 
 lemma isUniformInducing_iff_uniformSpace {f : X → Y} :
@@ -118,7 +121,7 @@ protected theorem IsUniformInducing.injective [T0Space X] {f : X → Y} (h : IsU
   h.isInducing.injective
 
 /-!
-### Uniform embeddings
+## Uniform embeddings
 -/
 
 theorem isUniformEmbedding_iff' {f : X → Y} :
