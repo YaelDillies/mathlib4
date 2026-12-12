@@ -240,7 +240,6 @@ variable {R V P : Type*} [Ring R] [LinearOrder R] [IsStrictOrderedRing R] [AddCo
 cancellative convex space. -/
 instance IsCancelConvexSpace.of_addTorsor [Module.IsTorsionFree R V] : IsCancelConvexSpace R P :=
   let : ConvexSpace R V := .ofModule
-  .of_injective (AddTorsor.isAffineMap_vsub_const (V := V) (Classical.arbitrary P))
-    fun _ _ ↦ vsub_left_cancel
+  .of_injective (isAffineMap_vsub_const (Classical.arbitrary P)) fun _ _ ↦ vsub_left_cancel
 
 end Convexity
