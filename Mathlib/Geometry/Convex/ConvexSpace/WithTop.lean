@@ -43,23 +43,21 @@ def untop (w : StdSimplex R (WithTop X)) (hw : w.weights ⊤ = 0) : StdSimplex R
   nonneg x := w.weights_nonneg (x : WithTop X)
   total := by rw [← w.total, ← Finsupp.sum_withTopSome_add rfl, hw, add_zero]
 
-@[to_dual (attr := simp) (dont_translate := R)]
+@[to_dual (attr := simp)]
 lemma map_untop_some (w : StdSimplex R (WithTop X)) (hw) :
     (w.untop hw).map WithTop.some = w := by
   ext b
   induction b with
   | top => rw [weights_map, Finsupp.mapDomain_of_notMem_range _ _ (by simp), hw]
   | coe x =>
-    rw [weights_map, Finsupp.mapDomain_apply_of_injective WithTop.coe_injective]
-    rfl
+    rw [weights_map, Finsupp.mapDomain_apply_of_injective WithTop.coe_injective, weights_untop,
+      Finsupp.withTopSome_apply]
 
-@[to_dual (attr := simp) (dont_translate := R)]
+@[to_dual (attr := simp)]
 lemma untop_map_some (w : StdSimplex R X) (hw) : (w.map WithTop.some).untop hw = w := by
-  ext x
-  change (w.map WithTop.some).weights (x : WithTop X) = w.weights x
-  rw [weights_map, Finsupp.mapDomain_apply_of_injective WithTop.coe_injective]
+  ext x; simp [Finsupp.mapDomain_apply_of_injective WithTop.coe_injective]
 
-@[to_dual (dont_translate := R)]
+@[to_dual]
 lemma mem_range_map_withTopSome {w : StdSimplex R (WithTop X)} :
     w ∈ Set.range (map WithTop.some) ↔ w.weights ⊤ = 0 where
   mp := by rintro ⟨v, rfl⟩; rw [weights_map, Finsupp.mapDomain_of_notMem_range _ _ (by simp)]
@@ -104,20 +102,19 @@ instance : ConvexSpace R (WithTop X) :=
           positivity
         simpa [h₂, htop, ← Finsupp.mem_support_iff] using hF)
 
-@[to_dual (dont_translate := R)]
-lemma sConvexComb_withTop_eq_some (hw : w.weights ⊤ = 0) :
-    sConvexComb w = ↑(w.untop hw).sConvexComb := dite_eq_left hw
+@[to_dual]
+lemma sConvexComb_withTop_eq_some (hw : w.weights ⊤ = 0) : sConvexComb w = ↑(w.untop hw).sConvexComb := dite_eq_left hw
 
-@[to_dual (attr := simp) (dont_translate := R)]
+@[to_dual (attr := simp)]
 lemma sConvexComb_withTop_eq_top : sConvexComb w = ⊤ ↔ w.weights ⊤ ≠ 0 := by
   classical exact dite_eq_right_iff.trans (by simp)
 
-@[to_dual (attr := simp) (dont_translate := R)]
+@[to_dual (attr := simp)]
 lemma sConvexComb_map_withTopSome (v : StdSimplex R X) :
     sConvexComb (v.map WithTop.some) = ↑v.sConvexComb := by
   rw [sConvexComb_withTop_eq_some (mem_range_map_withTopSome.1 ⟨v, rfl⟩), untop_map_some]
 
-@[to_dual (attr := fun_prop) (dont_translate := R)]
+@[to_dual (attr := fun_prop)]
 lemma isAffineMap_withTopSome : IsAffineMap R (.some : X → WithTop X) :=
   ⟨fun v ↦ (sConvexComb_map_withTopSome v).symm⟩
 
