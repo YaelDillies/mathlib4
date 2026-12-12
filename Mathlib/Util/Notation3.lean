@@ -90,7 +90,7 @@ syntax foldAction := "(" ident ppSpace strLit "*" (precedence)? " => " foldKind
 syntax identOptScoped :=
   ident (notFollowedBy(":" "(" "scoped") precedence)? (":" "(" "scoped " ident " => " term ")")?
 /-- `notation3` argument forbidding whitespace before the next item. -/
-syntax noWsItem := &"noWS"
+syntax noWsItem := &"(noWS)"
 /-- `notation3` argument. -/
 -- Note: there is deliberately no ppSpace between items
 -- so that the space in the literals themselves stands out
