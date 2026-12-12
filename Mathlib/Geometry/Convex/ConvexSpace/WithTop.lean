@@ -70,45 +70,57 @@ open StdSimplex
 section ConvexSpace
 variable [ConvexSpace R X] {w : StdSimplex R (WithTop X)}
 
+/-- Auxiliary definition for the convex space structure on `WithTop X`: a convex combination
+putting positive weight on `⊤` is `⊤`, and any other is the convex combination in `X`. -/
+@[to_dual (dont_translate := R)
+/-- Auxiliary definition for the convex space structure on `WithBot X`: a convex combination
+putting positive weight on `⊥` is `⊥`, and any other is the convex combination in `X`. -/]
+private def sConvexCombWithTop (w : StdSimplex R (WithTop X)) : WithTop X :=
+  open scoped Classical in if hw : w.weights ⊤ = 0 then (w.untop hw).sConvexComb else ⊤
+
+@[to_dual]
+private lemma sConvexCombWithTop_map_some (w : StdSimplex R X) :
+    sConvexCombWithTop (w.map WithTop.some) = w.sConvexComb := by
+  simp [sConvexCombWithTop, Finsupp.mapDomain_apply]
+
+@[to_dual]
+private lemma sConvexCombWithTop_eq_top (w : StdSimplex R (WithTop X)) :
+    sConvexCombWithTop w = ⊤ ↔ w.weights ⊤ ≠ 0 := by simp [sConvexCombWithTop]
+
 /-- Adjoining a top element to a convex space gives a convex space in which `⊤` is absorbing:
 a convex combination putting positive weight on `⊤` is equal to `⊤`. -/
-@[to_dual (dont_translate := R)
+@[no_expose, to_dual (dont_translate := R)
 /-- Adjoining a bottom element to a convex space gives a convex space in which `⊥` is absorbing:
 a convex combination putting positive weight on `⊥` is equal to `⊥`. -/]
-instance : ConvexSpace R (WithTop X) :=
-  let c (w : StdSimplex R (WithTop X)) : WithTop X :=
-    open scoped Classical in if hw : w.weights ⊤ = 0 then (w.untop hw).sConvexComb else ⊤
-  have hcoe (w : StdSimplex R X) : c (w.map WithTop.some) = w.sConvexComb := by
-    simp [c, Finsupp.mapDomain_apply]
-  have htop (w : StdSimplex R (WithTop X)) : c w = ⊤ ↔ w.weights ⊤ ≠ 0 := by simp [c]
-  .mk
-    (sConvexComb := c)
-    (single := fun x ↦ by
-      induction x with
-      | top => simp [htop]
-      | coe a => rw [← map_single, hcoe, sConvexComb_single])
-    (assoc := fun F ↦ by
-      classical
-      by_cases hF : ∀ v ∈ F.weights.support, v.weights (⊤ : WithTop X) = 0
-      · obtain ⟨G, rfl⟩ : F ∈ Set.range (map (map WithTop.some)) := by
-          grind [mem_range_map_iff, mem_range_map_withTopSome]
-        simp only [map_map, hcoe]
-        rw [← map_map, hcoe, ← map_sConvexComb, hcoe, sConvexComb_sConvexComb]
-      · obtain ⟨v₀, hv₀, hv₀'⟩ : ∃ v, F.weights v ≠ 0 ∧ v.weights ⊤ ≠ 0 := by simpa using hF
-        have : v₀ ∈ F.weights.support := by simpa using hv₀
-        have h₂ : c F.sConvexComb = ⊤ := by
-          simp only [htop, weights_sConvexComb, Finsupp.sum, Finsupp.coe_finsetSum,
-            Finsupp.coe_smul, Finset.sum_apply, Pi.smul_apply, smul_eq_mul, ne_eq]
-          positivity
-        simpa [h₂, htop, ← Finsupp.mem_support_iff] using hF)
+instance : ConvexSpace R (WithTop X) := .mk
+  (sConvexComb := sConvexCombWithTop)
+  (single := fun x ↦ by
+    induction x with
+    | top => simp [sConvexCombWithTop_eq_top]
+    | coe a => rw [← map_single, sConvexCombWithTop_map_some, sConvexComb_single])
+  (assoc := fun F ↦ by
+    classical
+    by_cases hF : ∀ v ∈ F.weights.support, v.weights (⊤ : WithTop X) = 0
+    · obtain ⟨G, rfl⟩ : F ∈ Set.range (map (map WithTop.some)) := by
+        grind [mem_range_map_iff, mem_range_map_withTopSome]
+      simp only [map_map, sConvexCombWithTop_map_some]
+      rw [← map_map, sConvexCombWithTop_map_some, ← map_sConvexComb, sConvexCombWithTop_map_some,
+        sConvexComb_sConvexComb]
+    · obtain ⟨v₀, hv₀, hv₀'⟩ : ∃ v, F.weights v ≠ 0 ∧ v.weights ⊤ ≠ 0 := by simpa using hF
+      have : v₀ ∈ F.weights.support := by simpa using hv₀
+      have h₂ : sConvexCombWithTop F.sConvexComb = ⊤ := by
+        simp only [sConvexCombWithTop_eq_top, weights_sConvexComb, Finsupp.sum, ne_eq,
+          Finsupp.coe_finsetSum, Finsupp.coe_smul, Finset.sum_apply, Pi.smul_apply, smul_eq_mul]
+        positivity
+      simpa [h₂, sConvexCombWithTop_eq_top, ← Finsupp.mem_support_iff] using hF)
 
 @[to_dual]
 lemma sConvexComb_withTop_eq_some (hw : w.weights ⊤ = 0) :
     sConvexComb w = ↑(w.untop hw).sConvexComb := dite_eq_left hw
 
 @[to_dual (attr := simp)]
-lemma sConvexComb_withTop_eq_top : sConvexComb w = ⊤ ↔ w.weights ⊤ ≠ 0 := by
-  classical exact dite_eq_right_iff.trans (by simp)
+lemma sConvexComb_withTop_eq_top : sConvexComb w = ⊤ ↔ w.weights ⊤ ≠ 0 :=
+  sConvexCombWithTop_eq_top w
 
 @[to_dual (attr := simp)]
 lemma sConvexComb_map_withTopSome (v : StdSimplex R X) :
