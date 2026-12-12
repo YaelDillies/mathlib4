@@ -204,8 +204,8 @@ lemma dens_union_eq_dens_add_dens_iff : (s ∪ t).dens = s.dens + t.dens ↔ Dis
 
 end Lattice
 
-section DivisionRing
-variable [DivisionRing 𝕜] [CharZero 𝕜]
+section DivisionSemiring
+variable [DivisionSemiring 𝕜] [CharZero 𝕜]
 
 @[simp] lemma natCast_card_mul_nnratCast_dens (s : Finset α) :
     (Fintype.card α * s.dens : 𝕜) = s.card := mod_cast s.card_mul_dens
@@ -216,7 +216,10 @@ variable [DivisionRing 𝕜] [CharZero 𝕜]
 @[norm_cast] lemma nnratCast_dens (s : Finset α) : (s.dens : 𝕜) = s.card / Fintype.card α := by
   simp [dens]
 
-variable [DecidableEq α]
+end DivisionSemiring
+
+section DivisionRing
+variable [DivisionRing 𝕜] [CharZero 𝕜] [DecidableEq α]
 
 lemma nnratCast_dens_inter : ((s ∩ t).dens : 𝕜) = s.dens + t.dens - (s ∪ t).dens := by
   rw [eq_sub_iff_add_eq]; norm_cast; exact dens_inter_add_dens_union ..
