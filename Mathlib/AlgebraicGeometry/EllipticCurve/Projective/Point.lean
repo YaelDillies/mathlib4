@@ -63,11 +63,11 @@ elliptic curve, projective, point, group law
 
 @[expose] public section
 
-local notation +delab "x" => (0 : Fin 3)
+local notation! "x" => (0 : Fin 3)
 
-local notation +delab "y" => (1 : Fin 3)
+local notation! "y" => (1 : Fin 3)
 
-local notation +delab "z" => (2 : Fin 3)
+local notation! "z" => (2 : Fin 3)
 
 open MvPolynomial
 

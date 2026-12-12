@@ -61,7 +61,7 @@ variable {A σ : Type*}
 variable [CommRing A] [SetLike σ A] [AddSubgroupClass σ A]
 variable (𝒜 : ℕ → σ) [GradedRing 𝒜]
 
-local notation +delab "at " x =>
+local notation! "at " x =>
   HomogeneousLocalization.AtPrime 𝒜
     (HomogeneousIdeal.toIdeal (ProjectiveSpectrum.asHomogeneousIdeal x))
 

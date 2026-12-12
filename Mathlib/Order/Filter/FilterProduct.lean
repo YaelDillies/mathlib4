@@ -30,7 +30,7 @@ variable {α : Type u} {β : Type v} {φ : Ultrafilter α}
 
 namespace Filter
 
-local notation +delab "∀* "(...)", "r:(scoped p => Filter.Eventually p (Ultrafilter.toFilter φ)) =>
+local notation! "∀* "(...)", "r:(scoped p => Filter.Eventually p (Ultrafilter.toFilter φ)) =>
   r
 
 namespace Germ

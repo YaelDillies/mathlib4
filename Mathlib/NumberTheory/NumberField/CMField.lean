@@ -76,7 +76,7 @@ open ComplexEmbedding
 
 variable (K : Type*) [Field K] [CharZero K] [IsCMField K]
 
-local notation +delab "K⁺" => maximalRealSubfield K
+local notation! "K⁺" => maximalRealSubfield K
 
 instance isQuadraticExtension : IsQuadraticExtension K⁺ K :=
   IsCMField.is_quadratic

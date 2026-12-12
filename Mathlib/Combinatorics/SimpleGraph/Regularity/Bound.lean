@@ -61,9 +61,9 @@ open SzemerediRegularity
 variable {α : Type*} [DecidableEq α] [Fintype α] {P : Finpartition (univ : Finset α)}
   {u : Finset α} {ε : ℝ}
 
-local notation +delab "m" => (card α / stepBound #P.parts : ℕ)
+local notation! "m" => (card α / stepBound #P.parts : ℕ)
 
-local notation +delab "a" => (card α / #P.parts - m * 4 ^ #P.parts : ℕ)
+local notation! "a" => (card α / #P.parts - m * 4 ^ #P.parts : ℕ)
 
 namespace SzemerediRegularity.Positivity
 

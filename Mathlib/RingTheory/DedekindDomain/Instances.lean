@@ -39,9 +39,9 @@ attribute [local instance] FractionRing.liftAlgebra
 variable {R : Type*} (S : Type*) (T : Type*) [CommRing R] [CommRing S] [CommRing T] [IsDomain R]
   [IsDomain S] [IsDomain T] [Algebra R S]
 
-local notation +delab "K" => FractionRing R
-local notation +delab "L" => FractionRing S
-local notation +delab "F" => FractionRing T
+local notation! "K" => FractionRing R
+local notation! "L" => FractionRing S
+local notation! "F" => FractionRing T
 
 section
 
@@ -87,9 +87,9 @@ end
 
 variable {P : Ideal R} [P.IsPrime]
 
-local notation +delab "P'" => algebraMapSubmonoid S P.primeCompl
-local notation +delab "Rₚ" => Localization.AtPrime P
-local notation +delab "Sₚ" => Localization P'
+local notation! "P'" => algebraMapSubmonoid S P.primeCompl
+local notation! "Rₚ" => Localization.AtPrime P
+local notation! "Sₚ" => Localization P'
 
 variable [FaithfulSMul R S]
 
@@ -163,8 +163,8 @@ instance [Algebra.IsSeparable K L] :
   let _ : Algebra Rₚ (FractionRing Sₚ) := OreLocalization.instAlgebra
   FractionRing.isSeparable_of_isLocalization S _ _ P.primeCompl_le_nonZeroDivisors
 
-local notation +delab "P''" => algebraMapSubmonoid T P.primeCompl
-local notation +delab "Tₚ" => Localization P''
+local notation! "P''" => algebraMapSubmonoid T P.primeCompl
+local notation! "Tₚ" => Localization P''
 
 variable [Algebra S T] [Algebra R T] [IsScalarTower R S T]
 

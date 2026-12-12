@@ -38,9 +38,9 @@ namespace IsCyclotomicExtension.Rat.Three
 
 variable {K : Type*} [Field K]
 variable {ζ : K} (hζ : IsPrimitiveRoot ζ 3) (u : (𝓞 K)ˣ)
-local notation +delab "η" =>
+local notation! "η" =>
   (IsPrimitiveRoot.isUnit (hζ.toInteger_isPrimitiveRoot) (by decide)).unit
-local notation +delab "λ" => hζ.toInteger - 1
+local notation! "λ" => hζ.toInteger - 1
 
 lemma coe_eta : (η : 𝓞 K) = hζ.toInteger := rfl
 

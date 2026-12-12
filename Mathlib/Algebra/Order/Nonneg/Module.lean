@@ -27,7 +27,7 @@ assert_not_exists Finset
 
 variable {R S M : Type*}
 
-local notation +delab "R≥0" => Nonneg R
+local notation! "R≥0" => Nonneg R
 
 namespace Nonneg
 variable [Semiring R] [PartialOrder R]

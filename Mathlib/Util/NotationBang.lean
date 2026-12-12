@@ -17,16 +17,16 @@ public import Mathlib.Lean.Elab.Term
 public import Mathlib.Tactic.ScopedNS
 
 /-!
-# The `notation +delab` command
+# The `notation!` command
 
-This file defines a command `notation +delab` that creates an elaborator/delaborator pair from
+This file defines a command `notation!` that creates an elaborator/delaborator pair from
 a string describing the syntax. This can be seen both as a version of Lean 4's `notation` command
 that also creates a delaborator, or as a ported version of Lean 3's `notation` command.
 
 Currently, this second description is the most accurate one as `notation` is missing some Lean 3's
-`notation`-style features that `notation +delab` enjoys, besides the creation of a delaborator.
+`notation`-style features that `notation!` enjoys, besides the creation of a delaborator.
 Ultimately, it would be best if `notation` had these features directly,
-so that `notation +delab` can be dropped entirely.
+so that `notation!` can be dropped entirely.
 -/
 
 public meta section
@@ -34,13 +34,13 @@ public meta section
 -- To fix upstream:
 -- * bracketedExplicitBinders doesn't support optional types
 
-namespace Mathlib.NotationDelab
+namespace Mathlib.NotationBang
 open Lean Parser Meta Elab Command PrettyPrinter.Delaborator SubExpr
 open Batteries.ExtendedBinder
 
-initialize registerTraceClass `notationDelab
+initialize registerTraceClass `notationBang
 
-/-! ### Syntaxes supporting `notation +delab` -/
+/-! ### Syntaxes supporting `notation!` -/
 
 /--
 Expands binders into nested combinators.
@@ -79,7 +79,7 @@ macro_rules
 
 /-- `expand_foldl% (x y => t) init [a, b, c]` expands to the term `t` with `x` replaced by the
 accumulator and `y` by each argument in turn, folding from the left:
-`t[t[t[init, a], b], c]`. It is used by the `foldl` items of `notation +delab`. -/
+`t[t[t[init, a], b], c]`. It is used by the `foldl` items of `notation!`. -/
 macro (name := expandFoldl) "expand_foldl% "
   "(" x:ident ppSpace y:ident " => " term:term ") " init:term:max " [" args:term,* "]" : term =>
   args.getElems.foldlM (init := init) fun res arg ↦ do
@@ -88,7 +88,7 @@ macro (name := expandFoldl) "expand_foldl% "
 
 /-- `expand_foldr% (x y => t) init [a, b, c]` expands to the term `t` with `x` replaced by each
 argument and `y` by the accumulator, folding from the right: `t[a, t[b, t[c, init]]]`.
-It is used by the `foldr` items of `notation +delab`. -/
+It is used by the `foldr` items of `notation!`. -/
 macro (name := expandFoldr) "expand_foldr% "
   "(" x:ident ppSpace y:ident " => " term:term ") " init:term:max " [" args:term,* "]" : term =>
   args.getElems.foldrM (init := init) fun arg res ↦ do
@@ -97,22 +97,22 @@ macro (name := expandFoldr) "expand_foldr% "
 
 /-- Keywording indicating whether to use a left- or right-fold. -/
 syntax foldKind := &"foldl" <|> &"foldr"
-/-- `notation +delab` argument matching `extBinders`. -/
+/-- `notation!` argument matching `extBinders`. -/
 syntax bindersItem := atomic("(" "..." ")")
-/-- `notation +delab` argument simulating a Lean 3 fold notation. -/
+/-- `notation!` argument simulating a Lean 3 fold notation. -/
 syntax foldAction := "(" ident ppSpace strLit "*" (precedence)? " => " foldKind
   " (" ident ppSpace ident " => " term ") " term ")"
-/-- `notation +delab` argument binding a name. -/
+/-- `notation!` argument binding a name. -/
 syntax identOptScoped :=
   ident (notFollowedBy(":" "(" "scoped") precedence)? (":" "(" "scoped " ident " => " term ")")?
-/-- `notation +delab` argument. -/
+/-- `notation!` argument. -/
 -- Note: there is deliberately no ppSpace between items
 -- so that the space in the literals themselves stands out
-syntax notationDelabItem := strLit <|> bindersItem <|> identOptScoped <|> foldAction
+syntax notationBangItem := strLit <|> bindersItem <|> identOptScoped <|> foldAction
 
 /-! ### Expression matching
 
-A more complicated part of `notation +delab` is the delaborator generator.
+A more complicated part of `notation!` is the delaborator generator.
 While `notation` relies on generating app unexpanders, we instead generate a
 delaborator directly so that we can control how binders are formatted (we want
 to be able to know the types of binders, whether a lambda is a constant function,
@@ -360,7 +360,7 @@ partial def exprToMatcher (boundFVars : Std.HashMap FVarId Name)
       let (_, matchBody) ← exprToMatcher boundFVars localFVars' body
       return ([.other `lam], ← ``(matchLambda $matchDom (fun $n' => $matchBody)))
   | _ =>
-    trace[notationDelab] "can't generate matcher for {e}"
+    trace[notationBang] "can't generate matcher for {e}"
     failure
 
 /-- Returns a `Term` that represents a `Matcher` for the given pattern `stx`.
@@ -378,11 +378,11 @@ partial def mkExprMatcher (stx : Term) (boundNames : Array Name) :
         Term.elabPattern stx none
       catch e =>
         logException e
-        trace[notationDelab] "Could not elaborate pattern{indentD stx}\nError: {e.toMessageData}"
+        trace[notationBang] "Could not elaborate pattern{indentD stx}\nError: {e.toMessageData}"
         -- Convert the exception into an `OptionT` failure so that the warning below
         -- suggesting alternatives appears.
         failure
-    trace[notationDelab] "Generating matcher for pattern {patt}"
+    trace[notationBang] "Generating matcher for pattern {patt}"
     exprToMatcher boundFVars {} patt
 
 /-- Matcher for processing `scoped` syntax. Assumes the expression to be matched
@@ -480,7 +480,7 @@ partial def mkFoldrMatcher (lit x y : Name) (scopedTerm init : Term) (boundNames
   -- N.B. by swapping `x` and `y` we can just use the foldl matcher
   return (keys ++ keys', ← ``(matchFoldl $(quote lit) $(quote y) $(quote x) $smatcher $sinit))
 
-/-! ### The `notation +delab` command -/
+/-! ### The `notation!` command -/
 
 /-- Used when processing different kinds of variables when building the
 final delaborator. -/
@@ -523,12 +523,12 @@ def withHeadRefIfTagAppFns (d : Delab) : Delab := do
   else
     d
 
-/-- Implementation of `notation +delab` and the deprecated `notation3`. -/
-def elabNotationDelab (doc : Option (TSyntax ``Parser.Command.docComment))
+/-- Implementation of `notation!` and the deprecated `notation3`. -/
+def elabNotationBang (doc : Option (TSyntax ``Parser.Command.docComment))
     (attrs? : Option (TSyntax ``Parser.Term.attributes)) (attrKind : TSyntax ``Term.attrKind)
     (prec? : Option (TSyntax ``precedence)) (name? : Option (TSyntax ``namedName))
     (prio? : Option (TSyntax ``namedPrio)) (pp : Bool)
-    (items : TSyntaxArray ``notationDelabItem) (val : Term) : CommandElabM Unit := do
+    (items : TSyntaxArray ``notationBangItem) (val : Term) : CommandElabM Unit := do
   -- We use raw `Name`s for variables. This maps variable names back to the
   -- identifiers that appear in `items`
   let mut boundIdents : Std.HashMap Name Ident := {}
@@ -556,22 +556,22 @@ def elabNotationDelab (doc : Option (TSyntax ``Parser.Command.docComment))
   let mut hasScoped := false
   for item in items do
     match item with
-    | `(notationDelabItem| $lit:str) =>
+    | `(notationBangItem| $lit:str) =>
       -- Can't use `pushMacro` since it inserts an extra variable into the pattern for `str`, which
       -- breaks our delaborator
       syntaxArgs := syntaxArgs.push (← `(stx| $lit:str))
       pattArgs := pattArgs.push <| mkAtomFrom lit lit.raw.isStrLit?.get!
-    | `(notationDelabItem| $_:bindersItem) =>
+    | `(notationBangItem| $_:bindersItem) =>
       if hasBindersItem then
         throwErrorAt item "Cannot have more than one `(...)` item."
       hasBindersItem := true
       -- HACK: Lean 3 traditionally puts a space after the main binder atom, resulting in
-      -- notation +delab "∑ "(...)", "r:(scoped f => sum f) => r
+      -- notation! "∑ "(...)", "r:(scoped f => sum f) => r
       -- but extBinders already has a space before it so we strip the trailing space of "∑ "
       if let `(stx| $lit:str) := syntaxArgs.back! then
         syntaxArgs := syntaxArgs.pop.push (← `(stx| $(quote lit.getString.trimAsciiEnd.copy):str))
       (syntaxArgs, pattArgs) ← pushMacro syntaxArgs pattArgs (← `(macroArg| binders:extBinders))
-    | `(notationDelabItem| ($id:ident $sep:str* $(prec?)? => $kind ($x $y => $scopedTerm) $init)) =>
+    | `(notationBangItem| ($id:ident $sep:str* $(prec?)? => $kind ($x $y => $scopedTerm) $init)) =>
       (syntaxArgs, pattArgs) ← pushMacro syntaxArgs pattArgs <| ←
         `(macroArg| $id:ident:sepBy(term $(prec?)?, $sep:str))
       -- N.B. `Syntax.getId` returns `.anonymous` for non-idents
@@ -594,7 +594,7 @@ def elabNotationDelab (doc : Option (TSyntax ``Parser.Command.docComment))
           matchers := matchers.push <|
             mkFoldrMatcher id.getId x.getId y.getId scopedTerm init boundNames
         | _ => throwUnsupportedSyntax
-    | `(notationDelabItem| $lit:ident $(prec?)? : (scoped $scopedId:ident => $scopedTerm)) =>
+    | `(notationBangItem| $lit:ident $(prec?)? : (scoped $scopedId:ident => $scopedTerm)) =>
       hasScoped := true
       (syntaxArgs, pattArgs) ← pushMacro syntaxArgs pattArgs <|←
         `(macroArg| $lit:ident:term $(prec?)?)
@@ -606,7 +606,7 @@ def elabNotationDelab (doc : Option (TSyntax ``Parser.Command.docComment))
         `(expand_binders% ($scopedId => $scopedTerm') $$binders:extBinders,
           $(⟨lit.raw.mkAntiquotNode `term⟩):term)
       boundNames := boundNames.push lit.getId
-    | `(notationDelabItem| $lit:ident $(prec?)?) =>
+    | `(notationBangItem| $lit:ident $(prec?)?) =>
       (syntaxArgs, pattArgs) ← pushMacro syntaxArgs pattArgs <|←
         `(macroArg| $lit:ident:term $(prec?)?)
       boundIdents := boundIdents.insert lit.getId lit
@@ -622,7 +622,7 @@ def elabNotationDelab (doc : Option (TSyntax ``Parser.Command.docComment))
     syntax $(prec?)? $[$name?:namedName]? $(prio?)? $[$syntaxArgs]* : term))
 
   -- 2. The `macro_rules`
-  trace[notationDelab] "syntax declaration has name {fullName}"
+  trace[notationBang] "syntax declaration has name {fullName}"
   let pat : Term := ⟨mkNode fullName pattArgs⟩
   let val' ← val.replaceM fun s => pure boundValues[s.getId]?
   let mut macroDecl ← `($attrKind:attrKind macro_rules | `($pat) => `($val'))
@@ -633,7 +633,7 @@ def elabNotationDelab (doc : Option (TSyntax ``Parser.Command.docComment))
 
   -- 3. Create a delaborator
   if pp then
-    matchers := matchers.push <| Mathlib.NotationDelab.mkExprMatcher val boundNames
+    matchers := matchers.push <| Mathlib.NotationBang.mkExprMatcher val boundNames
     -- The matchers need to run in reverse order, so may as well reverse them here.
     let matchersM? := (matchers.reverse.mapM id).run
     -- We let local notations have access to `variable` declarations
@@ -642,9 +642,9 @@ def elabNotationDelab (doc : Option (TSyntax ``Parser.Command.docComment))
     else
       liftTermElabM matchersM?
     if let some ms := matchers? then
-      trace[notationDelab] "Matcher creation succeeded; assembling delaborator"
+      trace[notationBang] "Matcher creation succeeded; assembling delaborator"
       let matcher ← ms.foldrM (fun m t => `($(m.2) >=> $t)) (← `(pure))
-      trace[notationDelab] "matcher:{indentD matcher}"
+      trace[notationBang] "matcher:{indentD matcher}"
       let mut result ← `(withHeadRefIfTagAppFns `($pat))
       for (name, id) in boundIdents.toArray do
         match boundType.getD name .normal with
@@ -659,14 +659,14 @@ def elabNotationDelab (doc : Option (TSyntax ``Parser.Command.docComment))
       let vis ← if let `(attrKind| local) := attrKind then
         `(visibility| private) else `(visibility| public)
       for key in delabKeys do
-        trace[notationDelab] "Creating delaborator for key {repr key}"
+        trace[notationBang] "Creating delaborator for key {repr key}"
         let bodyCore ← `(getExpr >>= fun e => $matcher MatchState.empty >>= fun s => $result)
         let body ←
           match key with
           | .app _ arity => ``(withOverApp $(quote arity) $bodyCore)
           | _            => pure bodyCore
         elabCommand <| ← `(
-          /-- Pretty printer defined by `notation +delab` command. -/
+          /-- Pretty printer defined by `notation!` command. -/
           @[$attrKind delab $(mkIdent key.key)]
           $vis:visibility aux_def delab_app $(mkIdent fullName) : Delab :=
             whenPPOption getPPNotation <| whenNotPPOption getPPExplicit <| $body)
@@ -676,51 +676,51 @@ def elabNotationDelab (doc : Option (TSyntax ``Parser.Command.docComment))
         If you do not expect it to be pretty printable, then you can use \
         `macro` or `syntax` and `macro_rules` instead. \
         If the notation expansion refers to section variables, be sure to do \
-        `local notation +delab`. \
+        `local notation!`. \
         Otherwise, you might be able to adjust the notation expansion to make it matchable; \
         pretty printing relies on deriving an expression matcher from the expansion. \
-        (Use `set_option trace.notationDelab true` to get some debug information.)"
+        (Use `set_option trace.notationBang true` to get some debug information.)"
 
 
 /--
-`notation +delab` declares notation using Lean-3-style syntax.
+`notation!` declares notation using Lean-3-style syntax.
 
 Examples:
 ```
-notation +delab "∀ᶠ " (...) " in " f ", " r:(scoped p => Filter.eventually p f) => r
-notation +delab "MyList[" (x", "* => foldr (a b => MyList.cons a b) MyList.nil) "]" => x
+notation! "∀ᶠ " (...) " in " f ", " r:(scoped p => Filter.eventually p f) => r
+notation! "MyList[" (x", "* => foldr (a b => MyList.cons a b) MyList.nil) "]" => x
 ```
 By default notation is unable to mention any variables defined using `variable`, but
-`local notation +delab` is able to use such local variables.
+`local notation!` is able to use such local variables.
 
 If the notation should not have a pretty printer, use `macro` or `syntax` and `macro_rules`
 instead.
 
 This is the successor of `notation3`, which is now deprecated.
 -/
-syntax (name := notationDelab) (docComment)? (Parser.Term.attributes)? Term.attrKind
-    "notation" (precedence)? " +" &"delab" (namedName)? (namedPrio)?
-    (ppSpace notationDelabItem)+ " => " term : command
+syntax (name := notationBang) (docComment)? (Parser.Term.attributes)? Term.attrKind
+    "notation!" (precedence)? (namedName)? (namedPrio)?
+    (ppSpace notationBangItem)+ " => " term : command
 
 elab_rules : command
   | `($[$doc:docComment]? $[$attrs?:attributes]? $attrKind:attrKind
-      notation $[$prec?:precedence]? +delab $[$name?:namedName]? $[$prio?:namedPrio]?
+      notation! $[$prec?:precedence]? $[$name?:namedName]? $[$prio?:namedPrio]?
       $items* => $val) =>
-    elabNotationDelab doc attrs? attrKind prec? name? prio? true items val
+    elabNotationBang doc attrs? attrKind prec? name? prio? true items val
 
 /--
-`notation3` is deprecated in favor of `notation +delab`. Instead of
+`notation3` is deprecated in favor of `notation!`. Instead of
 `notation3 (prettyPrint := false)`, use `macro` or `syntax` and `macro_rules`.
 -/
 elab (name := notation3) doc:(docComment)? attrs?:(Parser.Term.attributes)? attrKind:Term.attrKind
     "notation3" prec?:(precedence)? name?:(namedName)? prio?:(namedPrio)?
-    pp?:(ppSpace prettyPrintOpt)? items:(ppSpace notationDelabItem)+ " => " val:term : command => do
-  elabNotationDelab doc attrs? attrKind prec? name? prio? (getPrettyPrintOpt pp?) items val
+    pp?:(ppSpace prettyPrintOpt)? items:(ppSpace notationBangItem)+ " => " val:term : command => do
+  elabNotationBang doc attrs? attrKind prec? name? prio? (getPrettyPrintOpt pp?) items val
 
-deprecated_syntax «notation3» "use `notation +delab` instead" (since := "2026-10-19")
+deprecated_syntax «notation3» "use `notation!` instead" (since := "2026-10-19")
 
 initialize Batteries.Linter.UnreachableTactic.addIgnoreTacticKind ``«notation3»
-initialize Batteries.Linter.UnreachableTactic.addIgnoreTacticKind ``notationDelab
+initialize Batteries.Linter.UnreachableTactic.addIgnoreTacticKind ``notationBang
 
 /-! `scoped[ns]` support -/
 
@@ -729,11 +729,11 @@ macro_rules
     `(with_weak_namespace $(mkIdentFrom ns <| rootNamespace ++ ns.getId)
       $[$doc]? $(attr)? scoped notation3 $(prec)? $(n)? $(prio)? $(pp)? $items* => $t)
 
-  | `($[$doc]? $(attr)? scoped[$ns] notation $(prec)? +delab $(n)? $(prio)?
+  | `($[$doc]? $(attr)? scoped[$ns] notation! $(prec)? $(n)? $(prio)?
       $items* => $t) =>
     `(with_weak_namespace $(mkIdentFrom ns <| rootNamespace ++ ns.getId)
-      $[$doc]? $(attr)? scoped notation $(prec)? +delab $(n)? $(prio)? $items* => $t)
+      $[$doc]? $(attr)? scoped notation! $(prec)? $(n)? $(prio)? $items* => $t)
 
-end NotationDelab
+end NotationBang
 
 end Mathlib
