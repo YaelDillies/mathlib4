@@ -34,7 +34,7 @@ open scoped NNRat Topology
 
 section AddMonoidHom
 
-variable {G H : Type*} [AddGroup G] [TopologicalSpace G] [IsTopologicalAddGroup G] {s : Set G}
+variable {G H : Type*} [AddGroup G] [TopologicalSpace G] [ContinuousAdd G] {s : Set G}
 
 /-- A group homomorphism from a topological group to a topological vector space,
 von Neumann bounded on a neighborhood of `0`, must be continuous.
@@ -42,7 +42,7 @@ von Neumann bounded on a neighborhood of `0`, must be continuous.
 The assumptions `[CharZero 𝕜] [ContinuousSMul ℚ≥0 𝕜]` ensure that `(n : 𝕜)⁻¹` tends to `0`. -/
 lemma AddMonoidHom.continuous_of_isVonNBounded_nhds_zero {𝕜 : Type*} [NormedDivisionRing 𝕜]
     [CharZero 𝕜] [ContinuousSMul ℚ≥0 𝕜] [AddCommGroup H] [Module 𝕜 H] [TopologicalSpace H]
-    [IsTopologicalAddGroup H] (f : G →+ H) (hs : s ∈ 𝓝 (0 : G))
+    [ContinuousAdd H] (f : G →+ H) (hs : s ∈ 𝓝 (0 : G))
     (hbounded : IsVonNBounded 𝕜 (f '' s)) : Continuous f := by
   refine continuous_of_continuousAt_zero f ?_
   rw [ContinuousAt, map_zero]
