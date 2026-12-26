@@ -796,29 +796,6 @@ abbrev NormedSpace.ofCore {𝕜 : Type*} {E : Type*} [NormedField 𝕜] [Seminor
 
 end Core
 
-variable {G H : Type*} [AddGroup G] [TopologicalSpace G] [IsTopologicalAddGroup G]
-  [SeminormedAddCommGroup H] [NormedSpace ℝ H] {s : Set G}
-
-/-- A group homomorphism from a topological group to a real normed space,
-bounded on a neighborhood of `0`, must be continuous. -/
-lemma AddMonoidHom.continuous_of_isBounded_nhds_zero (f : G →+ H) (hs : s ∈ 𝓝 (0 : G))
-    (hbounded : IsBounded (f '' s)) : Continuous f := by
-  obtain ⟨C, hC⟩ := isBounded_iff_forall_norm_le.1 hbounded
-  have hC₀ : 0 ≤ C := (norm_nonneg _).trans <| hC _ ⟨0, mem_of_mem_nhds hs, map_zero _⟩
-  refine continuous_of_continuousAt_zero _ ?_
-  rw [ContinuousAt, map_zero, Metric.nhds_basis_ball.tendsto_right_iff]
-  intro ε hε
-  obtain ⟨n, hn⟩ := exists_nat_gt (C / ε)
-  have hn₀ : 0 < n := mod_cast (div_nonneg hC₀ hε.le).trans_lt hn
-  have : ∀ᶠ x in 𝓝 0, n • x ∈ s := (continuous_nsmul n).tendsto 0 <| by simpa
-  filter_upwards [this] with x hx
-  rw [mem_ball_zero_iff]
-  calc
-    ‖f x‖
-    _ = ‖(n : ℝ)⁻¹ • f (n • x)‖ := by simp [← Nat.cast_smul_eq_nsmul ℝ, hn₀.ne']
-    _ ≤ (n : ℝ)⁻¹ * C := by grw [norm_smul, norm_inv, Real.norm_natCast, hC _ ⟨_, hx, rfl⟩]
-    _ < ε := by field_simp at *; linarith
-
 attribute [local instance] IsUnital.toSeminormedRing in
 /--
 A unital non-unital normed algebra is a normed algebra.
