@@ -51,9 +51,8 @@ lemma AddMonoidHom.continuous_of_isVonNBounded_nhds_zero {𝕜 : Type*} [NormedD
   obtain ⟨n, hnV, hn⟩ := ((hbounded.tendsto_smallSets_nhds.comp
     tendsto_inv_atTop_nhds_zero_nat).eventually (eventually_smallSets_subset.2 hV)
     |>.and <| eventually_ne_atTop 0).exists
-  have : ∀ᶠ x in 𝓝 0, n • x ∈ s := (continuous_nsmul n).tendsto' 0 0 (nsmul_zero n) hs
   rw [mem_map]
-  filter_upwards [this] with x hx
+  filter_upwards [(continuous_nsmul n).tendsto' 0 0 (nsmul_zero n) hs] with x hx
   simpa [← Nat.cast_smul_eq_nsmul 𝕜, hn] using
     hnV <| Set.smul_mem_smul_set <| Set.mem_image_of_mem f hx
 
